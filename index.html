@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giá Heo Hơi | Tra cứu theo tỉnh thành</title>
+    <meta name="description" content="Công cụ tra cứu giá heo hơi hôm nay theo từng tỉnh thành, trích xuất từ bài viết tin tức.">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --primary-light: #fff7ed;
+            --accent: #fbbf24;
+            --surface: #ffffff;
+            --bg: #fafafa;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --north: #3b82f6;
+            --central: #8b5cf6;
+            --south: #10b981;
+            --error-bg: #fef2f2;
+            --error: #dc2626;
+            --success-bg: #f0fdf4;
+            --success: #16a34a;
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 28px 24px 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(ellipse at 30% 40%, rgba(249,115,22,0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 60%, rgba(251,191,36,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(249,115,22,0.15);
+            border: 1px solid rgba(249,115,22,0.3);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .pig-icon {
+            font-size: 32px;
+        }
+
+        header h1 {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        header h1 span {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 16px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ===== MAIN CARD ===== */
+        .main-wrap {
+            max-width: 900px;
+            margin: -50px auto 60px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1), 0 4px 20px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .card-body {
+            padding: 36px 40px;
+        }
+
+        /* ===== INPUT SECTION ===== */
+        .input-label {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text);
+            background: #f9fafb;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .url-input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(249,115,22,0.1);
+        }
+
+        .url-input::placeholder {
+            color: #c4c9d4;
+        }
+
+        .btn-submit {
+            padding: 15px 28px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(249,115,22,0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hint {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== SPINNER ===== */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.35);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-submit.loading .spinner { display: block; }
+        .btn-submit.loading .btn-label { display: none; }
+
+        /* ===== STATUS MESSAGES ===== */
+        .status-box {
+            display: none;
+            margin-top: 20px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .status-box.error {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--error-bg);
+            color: var(--error);
+            border: 1px solid #fca5a5;
+        }
+
+        .status-box.success {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #86efac;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESULT SECTION ===== */
+        .result-section {
+            display: none;
+            margin-top: 32px;
+            animation: fadeUp 0.4s ease;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .result-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .result-date {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .export-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-download.csv {
+            background: #f0fdf4;
+            color: var(--success);
+            border: 1.5px solid #86efac;
+        }
+        .btn-download.csv:hover {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .btn-download.xlsx {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1.5px solid #93c5fd;
+        }
+        .btn-download.xlsx:hover {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        /* ===== REGION TABS ===== */
+        .region-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn[data-region="all"] {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .tab-btn[data-region="North"].active,
+        .tab-btn[data-region="North"]:hover { background: #eff6ff; color: var(--north); border-color: var(--north); }
+        .tab-btn[data-region="North"] { background: #f8faff; color: #93c5fd; border-color: #bfdbfe; }
+
+        .tab-btn[data-region="Central"].active,
+        .tab-btn[data-region="Central"]:hover { background: #f5f3ff; color: var(--central); border-color: var(--central); }
+        .tab-btn[data-region="Central"] { background: #faf9ff; color: #c4b5fd; border-color: #ddd6fe; }
+
+        .tab-btn[data-region="South"].active,
+        .tab-btn[data-region="South"]:hover { background: #f0fdf4; color: var(--south); border-color: var(--south); }
+        .tab-btn[data-region="South"] { background: #f8fffc; color: #6ee7b7; border-color: #a7f3d0; }
+
+        .tab-btn[data-region="all"].active,
+        .tab-btn[data-region="all"]:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .tab-btn[data-region="all"] { background: var(--primary-light); color: var(--primary); border-color: #fed7aa; }
+
+        /* ===== DATA TABLE ===== */
+        .table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .price-table thead tr {
+            background: #f9fafb;
+        }
+
+        .price-table th {
+            padding: 12px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--muted);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .price-table td {
+            padding: 13px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+        }
+
+        .price-table tr:last-child td { border-bottom: none; }
+
+        .price-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .price-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .province-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .price-value {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--primary-dark);
+        }
+
+        .region-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-North {
+            background: #eff6ff;
+            color: var(--north);
+        }
+
+        .badge-Central {
+            background: #f5f3ff;
+            color: var(--central);
+        }
+
+        .badge-South {
+            background: #f0fdf4;
+            color: var(--south);
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-value.high { color: var(--error); }
+        .stat-value.low { color: var(--success); }
+
+        /* ===== SUPPORTED SOURCES ===== */
+        .sources-note {
+            margin-top: 28px;
+            padding: 16px 20px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .sources-note svg { flex-shrink: 0; margin-top: 2px; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .card-body { padding: 24px 20px; }
+            .input-row { flex-direction: column; }
+            .btn-submit { width: 100%; justify-content: center; }
+            .stat-chip { min-width: calc(50% - 8px); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-badge">
+        <span class="pig-icon">🐷</span>
+        Công cụ tra cứu thị trường
+    </div>
+    <h1>Giá Heo Hơi <span>Hôm Nay</span></h1>
+    <p>Dán đường dẫn bài báo để trích xuất bảng giá heo theo từng tỉnh thành trên cả nước</p>
+</header>
+
+<div class="main-wrap">
+    <div class="card">
+        <div class="card-body">
+
+            <!-- INPUT -->
+            <label class="input-label" for="urlInput">📎 Đường dẫn bài viết</label>
+            <div class="input-row">
+                <input
+                    type="text"
+                    id="urlInput"
+                    class="url-input"
+                    placeholder="Dán link từ vietnambiz.vn / chonuoiVN.vn / giaheo.net ..."
+                    autocomplete="off"
+                    onkeydown="if(event.key==='Enter') handleScrape()"
+                >
+                <button id="submitBtn" class="btn-submit" onclick="handleScrape()">
+                    <div class="spinner"></div>
+                    <span class="btn-label">🔍 Tra cứu</span>
+                </button>
+            </div>
+            <div class="hint">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                Nhấn Tra cứu hoặc Enter sau khi dán link. Ngày lấy theo tiêu đề bài viết.
+            </div>
+
+            <div id="statusBox" class="status-box"></div>
+
+            <!-- RESULT -->
+            <div id="resultSection" class="result-section">
+
+                <div class="result-header">
+                    <div class="result-meta">
+                        <div class="result-title" id="resultTitle">Giá heo hơi</div>
+                        <div class="result-date" id="resultDate"></div>
+                    </div>
+                    <div class="export-btns">
+                        <button class="btn-download csv" onclick="triggerDownloadCSV()" id="downloadBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Tải CSV
+                        </button>
+                        <button class="btn-download xlsx" onclick="triggerDownloadXLSX()" id="xlsxBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="9" y1="3" x2="9" y2="21"/>
+                                <line x1="15" y1="3" x2="15" y2="21"/>
+                                <line x1="3" y1="9" x2="21" y2="9"/>
+                                <line x1="3" y1="15" x2="21" y2="15"/>
+                            </svg>
+                            Tải Excel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STATS -->
+                <div class="stats-bar" id="statsBar"></div>
+
+                <!-- TABS -->
+                <div class="region-tabs" id="regionTabs">
+                    <button class="tab-btn active" data-region="all" onclick="filterRegion('all', this)">Tất cả</button>
+                    <button class="tab-btn" data-region="North" onclick="filterRegion('North', this)">🔵 Miền Bắc</button>
+                    <button class="tab-btn" data-region="Central" onclick="filterRegion('Central', this)">🟣 Miền Trung</button>
+                    <button class="tab-btn" data-region="South" onclick="filterRegion('South', this)">🟢 Miền Nam</button>
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-wrap">
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tỉnh / Thành phố</th>
+                                <th>Giá heo hơi (VNĐ/kg)</th>
+                                <th>Khu vực</th>
+                                <th>Ngày</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- SUPPORTED SOURCES NOTE -->
+            <div class="sources-note">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span><b>Hỗ trợ:</b> vietnambiz.vn, chonnuoi.vn, 2lua.vn, giaheo.net và các trang có bảng giá heo hơi chuẩn. Ngày xuất file được lấy từ tiêu đề bài viết.</span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer>🐷 Giá Heo Hơi Tool &mdash; Dữ liệu được trích xuất trực tiếp từ bài viết tin tức.</footer>
+
+<script>
+    // ============================================================
+    // CONFIG: CORS Proxies (tried in order, first success wins)
+    // ============================================================
+    const CORS_PROXIES = [
+        (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+        (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        (url) => `https://thingproxy.freeboard.io/fetch/${url}`,
+        (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+    ];
+
+    let allData = [];
+    let currentFilename = '';
+    let currentDate = '';  // date string for table display
+
+    // ============================================================
+    // FETCH WITH PROXY FALLBACK
+    // ============================================================
+    async function fetchWithFallback(targetUrl) {
+        let lastError = null;
+
+        for (let i = 0; i < CORS_PROXIES.length; i++) {
+            const proxyUrl = CORS_PROXIES[i](targetUrl);
+            try {
+                const resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(15000) });
+                if (!resp.ok) {
+                    lastError = new Error(`Proxy ${i+1} lỗi HTTP ${resp.status}`);
+                    continue;
+                }
+                let html;
+                if (proxyUrl.includes('allorigins.win')) {
+                    const json = await resp.json();
+                    html = json.contents || '';
+                } else {
+                    html = await resp.text();
+                }
+                if (html && html.length > 300) {
+                    console.log(`✅ Proxy ${i+1} thành công, HTML dài ${html.length} ký tự`);
+                    return html;
+                }
+                lastError = new Error(`Proxy ${i+1} trả về nội dung rỗng`);
+            } catch (e) {
+                lastError = e;
+                console.warn(`❌ Proxy ${i+1} thất bại:`, e.message);
+            }
+        }
+        throw lastError || new Error('Tất cả proxy đều thất bại.');
+    }
+
+    // ============================================================
+    // MAIN HANDLER
+    // ============================================================
+    async function handleScrape() {
+        const urlInput = document.getElementById('urlInput').value.trim();
+        const btn = document.getElementById('submitBtn');
+
+        if (!urlInput) { showStatus('⚠️ Vui lòng nhập đường dẫn bài viết.', 'error'); return; }
+        if (!isValidUrl(urlInput)) { showStatus('⚠️ Đường dẫn không hợp lệ. Vui lòng kiểm tra lại.', 'error'); return; }
+
+        btn.classList.add('loading');
+        btn.disabled = true;
+        hideStatus();
+        hideResult();
+        allData = [];
+
+        try {
+            const html = await fetchWithFallback(urlInput);
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // Extract date from H1 title
+            const h1 = doc.querySelector('h1');
+            const rawTitle = h1 ? h1.textContent.trim() : (doc.title || '');
+            const { dateStr, dateDisplay } = extractDateFromTitle(rawTitle, urlInput);
+            currentDate = dateDisplay;
+
+            // Parse prices using precise 3-region strategy
+            const data = parseHtmlForPrices(doc, dateDisplay);
+
+            if (!data || data.length === 0) {
+                throw new Error('Không tìm thấy dữ liệu giá heo trong bài viết.\nTrang có thể đã thay đổi cấu trúc hoặc bị chặn bởi proxy.');
+            }
+
+            allData = data;
+            currentFilename = `${dateStr}_giaheohoi.csv`;
+
+            // Update result header
+            document.getElementById('resultTitle').textContent = rawTitle || 'Giá heo hơi';
+            document.getElementById('resultDate').textContent =
+                `📅 Ngày: ${dateDisplay}  •  🐷 ${data.length} tỉnh/thành  •  📁 ${currentFilename}`;
+
+            renderStats(data);
+            renderTable(data, 'all');
+            showResult();
+            showStatus(`✅ Trích xuất thành công ${data.length} tỉnh/thành từ bài viết!`, 'success');
+
+        } catch (err) {
+            console.error(err);
+            showStatus('❌ Lỗi: ' + (err.message || 'Không thể tải dữ liệu.'), 'error');
+        } finally {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+    }
+
+    // ============================================================
+    // DATE EXTRACTION FROM TITLE / URL
+    // ============================================================
+    function extractDateFromTitle(title, url) {
+        const now = new Date(); // fallback to current time
+        let day = now.getDate(), month = now.getMonth() + 1, year = now.getFullYear();
+
+        const patterns = [
+            /(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/,   // dd/mm/yyyy
+            /ngày\s+(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.]?(20\d{2})?/i,
+            /(\d{1,2})[\/\-](\d{1,2})/,                    // dd/mm
+        ];
+
+        const searchIn = [title, url];
+        outer: for (const src of searchIn) {
+            for (const pat of patterns) {
+                const m = src.match(pat);
+                if (m) {
+                    const d = parseInt(m[1]), mo = parseInt(m[2]);
+                    // Sanity check: day 1-31, month 1-12
+                    if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12) {
+                        day = d; month = mo;
+                        if (m[3]) year = parseInt(m[3]);
+                        break outer;
+                    }
+                }
+            }
+        }
+
+        const dd = String(day).padStart(2, '0');
+        const mm = String(month).padStart(2, '0');
+        return {
+            dateStr: `${year}${mm}${dd}`,
+            dateDisplay: `${dd}/${mm}/${year}`
+        };
+    }
+
+    // ============================================================
+    // PARSE HTML - PRECISE 3-REGION STRATEGY
+    // ============================================================
+    function parseHtmlForPrices(doc, dateDisplay) {
+        const results = [];
+
+        // Region detection config
+        const REGIONS = [
+            { keywords: ['miền bắc', 'mien bac', 'bắc bộ', 'khu vực bắc'],  region: 'North',   label: 'Miền Bắc' },
+            { keywords: ['miền trung', 'mien trung', 'trung bộ', 'tây nguyên', 'trung - tây'], region: 'Central', label: 'Miền Trung' },
+            { keywords: ['miền nam', 'mien nam', 'nam bộ', 'khu vực nam'],   region: 'South',   label: 'Miền Nam' },
+        ];
+
+        // Get all tables - the article should only have 3 content tables
+        const allTables = Array.from(doc.querySelectorAll('table'));
+        console.log(`🔍 Tổng số table: ${allTables.length}`);
+
+        // Try to find tables by proximity to region headings
+        // (ONE table per region, so we cap at 3 unique regions)
+        const regionTablesFound = {};
+
+        // Walk all elements in document order, look for region labels near tables
+        const walker = document.createTreeWalker
+            ? null  // we'll use a simpler approach
+            : null;
+
+        // Flatten walk: find all block-level elements
+        const candidates = Array.from(
+            doc.querySelectorAll('p, h1, h2, h3, h4, h5, h6, strong, b, caption, th, div, td')
+        );
+
+        for (const el of candidates) {
+            const text = el.textContent.toLowerCase().trim();
+            if (text.length > 100) continue; // skip large containers
+
+            for (const regionDef of REGIONS) {
+                if (regionTablesFound[regionDef.region]) continue; // already found
+                if (!regionDef.keywords.some(k => text.includes(k))) continue;
+
+                // Found a region label - look for the nearest table
+                const table = findNextTable(el, 20);
+                if (table && !Object.values(regionTablesFound).includes(table)) {
+                    regionTablesFound[regionDef.region] = { table, label: regionDef.label };
+                    console.log(`✅ Vùng ${regionDef.label}: tìm thấy table với ${table.querySelectorAll('tr').length} hàng`);
+                    break;
+                }
+            }
+
+            // Stop once all 3 regions found
+            if (Object.keys(regionTablesFound).length === 3) break;
+        }
+
+        // If we found fewer than 2 region-labeled tables, fall back to using
+        // first 3 tables in the page directly
+        const regionsFound = Object.keys(regionTablesFound).length;
+        if (regionsFound < 2 && allTables.length >= 1) {
+            console.log('⚠️ Fallback: dùng 3 table đầu tiên');
+            const regionOrder = REGIONS;
+            allTables.slice(0, 3).forEach((table, i) => {
+                const regionDef = regionOrder[i] || regionOrder[2];
+                if (!regionTablesFound[regionDef.region]) {
+                    regionTablesFound[regionDef.region] = { table, label: regionDef.label };
+                }
+            });
+        }
+
+        // Extract rows from each region's table
+        for (const [regionKey, { table, label }] of Object.entries(regionTablesFound)) {
+            const rows = table.querySelectorAll('tr');
+            rows.forEach((row, rowIndex) => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length < 2) return; // skip header rows (th) and empty rows
+
+                const province = cleanText(cells[0].textContent);
+                const price    = cleanText(cells[1].textContent);
+
+                if (!isValidProvince(province)) return;
+                if (!isValidPrice(price)) return;
+
+                results.push({
+                    province,
+                    price:     normalizePrice(price),
+                    rawPrice:  parsePrice(price),
+                    region:    regionKey,
+                    regionLabel: label,
+                    date:      dateDisplay,
+                });
+            });
+        }
+
+        // Deduplicate by province+region
+        const seen = new Set();
+        return results.filter(item => {
+            const key = `${item.province}|${item.region}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }
+
+    // Find the nearest table after a given element (forward DOM walk)
+    function findNextTable(startEl, maxSteps) {
+        // 1. Check nextElementSibling chain
+        let cur = startEl.nextElementSibling;
+        for (let i = 0; cur && i < maxSteps; i++, cur = cur.nextElementSibling) {
+            if (cur.tagName === 'TABLE') return cur;
+            const inner = cur.querySelector('table');
+            if (inner) return inner;
+        }
+        // 2. Check parent's nextElementSibling chain
+        const parent = startEl.parentElement;
+        if (parent) {
+            let sib = parent.nextElementSibling;
+            for (let i = 0; sib && i < maxSteps; i++, sib = sib.nextElementSibling) {
+                if (sib.tagName === 'TABLE') return sib;
+                const inner = sib.querySelector('table');
+                if (inner) return inner;
+            }
+            // 3. Check grandparent
+            const gp = parent.parentElement;
+            if (gp) {
+                let gsib = parent.nextElementSibling || gp.nextElementSibling;
+                for (let i = 0; gsib && i < maxSteps; i++, gsib = gsib.nextElementSibling) {
+                    if (gsib.tagName === 'TABLE') return gsib;
+                    const inner = gsib.querySelector('table');
+                    if (inner) return inner;
+                }
+            }
+        }
+        return null;
+    }
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function cleanText(t) {
+        return t ? t.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    }
+
+    function isValidProvince(text) {
+        if (!text || text.length < 2 || text.length > 60) return false;
+        const lower = text.toLowerCase();
+        const skipWords = ['địa phương', 'tỉnh/thành', 'khu vực', 'vùng', 'province', 'region', 'tỉnh thành phố', 'đvt', 'đơn vị'];
+        return !skipWords.some(w => lower.includes(w));
+    }
+
+    function isValidPrice(text) {
+        // Must contain digits, not too long, no weird chars
+        return /\d{2,}/.test(text) && text.replace(/[\d\s.,đ\/kg]/gi, '').length < 5;
+    }
+
+    function normalizePrice(price) {
+        // Extract only numeric + separator part, e.g. "62.000-64.000" → "62.000-64.000"
+        const match = price.match(/[\d][,.\d\-–]*/);
+        return match ? match[0].replace(/\-+$|–+$/, '').trim() : price.trim();
+    }
+
+    function parsePrice(price) {
+        // Take first number found for sorting
+        const match = price.replace(/\s/g, '').match(/[\d,\.]+/);
+        if (!match) return 0;
+        return parseInt(match[0].replace(/[.,]/g, '')) || 0;
+    }
+
+    // ============================================================
+    // RENDER STATS
+    // ============================================================
+    function renderStats(data) {
+        const prices = data.map(d => d.rawPrice).filter(p => p > 0);
+        if (!prices.length) return;
+        const max = Math.max(...prices);
+        const min = Math.min(...prices);
+        const avg = Math.round(prices.reduce((a,b)=>a+b,0) / prices.length / 1000) * 1000;
+        const north   = data.filter(d => d.region === 'North').length;
+        const central = data.filter(d => d.region === 'Central').length;
+        const south   = data.filter(d => d.region === 'South').length;
+
+        document.getElementById('statsBar').innerHTML = `
+            <div class="stat-chip"><span class="stat-label">Cao nhất</span><span class="stat-value high">${max.toLocaleString('vi-VN')}</span></div>
+            <div class="stat-chip"><span class="stat-label">Thấp nhất</span><span class="stat-value low">${min.toLocaleString('vi-VN')}</span></div>
+            <div class="stat-chip"><span class="stat-label">Trung bình</span><span class="stat-value">${avg.toLocaleString('vi-VN')}</span></div>
+            <div class="stat-chip"><span class="stat-label">🔵 Miền Bắc</span><span class="stat-value" style="color:var(--north)">${north} tỉnh</span></div>
+            <div class="stat-chip"><span class="stat-label">🟣 Miền Trung</span><span class="stat-value" style="color:var(--central)">${central} tỉnh</span></div>
+            <div class="stat-chip"><span class="stat-label">🟢 Miền Nam</span><span class="stat-value" style="color:var(--south)">${south} tỉnh</span></div>
+        `;
+    }
+
+    // ============================================================
+    // RENDER TABLE (with date column)
+    // ============================================================
+    function filterRegion(region, tabEl) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        tabEl.classList.add('active');
+        renderTable(allData, region);
+    }
+
+    function renderTable(data, region) {
+        const filtered = region === 'all' ? data : data.filter(d => d.region === region);
+        const tbody = document.getElementById('tableBody');
+
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">Không có dữ liệu cho khu vực này</td></tr>`;
+            return;
+        }
+
+        // Sort: region order → price desc
+        const rOrder = { North: 0, Central: 1, South: 2 };
+        const sorted = [...filtered].sort((a, b) => {
+            if (rOrder[a.region] !== rOrder[b.region]) return rOrder[a.region] - rOrder[b.region];
+            return b.rawPrice - a.rawPrice;
+        });
+
+        tbody.innerHTML = sorted.map((row, i) => `
+            <tr>
+                <td style="color:var(--muted);font-size:12px">${i+1}</td>
+                <td class="province-name">${row.province}</td>
+                <td class="price-value">${row.price} <span style="font-size:11px;font-weight:500;color:var(--muted)">đ/kg</span></td>
+                <td><span class="region-badge badge-${row.region}">${row.regionLabel}</span></td>
+                <td style="font-size:13px;color:var(--muted)">${row.date}</td>
+            </tr>
+        `).join('');
+    }
+
+    // ============================================================
+    // EXPORT HELPERS
+    // ============================================================
+
+    // Map English region key → Vietnamese label
+    const REGION_VI = { North: 'Miền Bắc', Central: 'Miền Trung', South: 'Miền Nam' };
+
+    // Build export rows (shared between CSV & XLSX)
+    function buildExportRows(data) {
+        // Sort: region order → price desc
+        const rOrder = { North: 0, Central: 1, South: 2 };
+        return [...data].sort((a, b) => {
+            if (rOrder[a.region] !== rOrder[b.region]) return rOrder[a.region] - rOrder[b.region];
+            return b.rawPrice - a.rawPrice;
+        }).map(row => ({
+            date:     row.date,
+            province: row.province,
+            price:    row.rawPrice,       // plain integer (VNĐ/kg)
+            priceStr: row.price,          // formatted string e.g. "62.000–64.000"
+            region:   REGION_VI[row.region] || row.region,
+        }));
+    }
+
+    // ============================================================
+    // CSV DOWNLOAD
+    // ============================================================
+    function triggerDownloadCSV() {
+        if (!allData.length) { showStatus('⚠️ Không có dữ liệu để tải.', 'error'); return; }
+        downloadCSV(allData, currentFilename);
+    }
+
+    function csvEscape(val) {
+        const s = String(val ?? '');
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+    }
+
+    function downloadCSV(data, filename) {
+        const rows = buildExportRows(data);
+        // UTF-8 BOM for correct Excel display of Vietnamese text
+        const BOM = '\uFEFF';
+        const header = ['Ngày', 'Tỉnh/Thành phố', 'Giá heo hơi (đ/kg)', 'Khu vực'].map(csvEscape).join(',') + '\r\n';
+        const body = rows.map(r =>
+            [r.date, r.province, r.price, r.region].map(csvEscape).join(',')
+        ).join('\r\n');
+
+        triggerBlobDownload(BOM + header + body, filename, 'text/csv;charset=utf-8;');
+    }
+
+    // ============================================================
+    // EXCEL (XLSX) DOWNLOAD
+    // ============================================================
+    function triggerDownloadXLSX() {
+        if (!allData.length) { showStatus('⚠️ Không có dữ liệu để tải.', 'error'); return; }
+        if (typeof XLSX === 'undefined') {
+            showStatus('❌ Thư viện Excel chưa tải xong, vui lòng thử lại.', 'error');
+            return;
+        }
+        downloadXLSX(allData, currentFilename.replace('.csv', '.xlsx'));
+    }
+
+    function downloadXLSX(data, filename) {
+        const rows = buildExportRows(data);
+
+        // Build worksheet data with header row
+        const wsData = [
+            ['Ngày', 'Tỉnh/Thành phố', 'Giá heo hơi (đ/kg)', 'Khu vực'],
+            ...rows.map(r => [r.date, r.province, r.price, r.region])
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+        // Column widths
+        ws['!cols'] = [
+            { wch: 12 },  // Ngày
+            { wch: 24 },  // Tỉnh
+            { wch: 22 },  // Giá
+            { wch: 14 },  // Khu vực
+        ];
+
+        // Style header row bold (requires xlsx-style; basic xlsx just sets data)
+        const headerRange = XLSX.utils.decode_range(ws['!ref']);
+        for (let C = headerRange.s.c; C <= headerRange.e.c; C++) {
+            const cell = ws[XLSX.utils.encode_cell({ r: 0, c: C })];
+            if (cell) {
+                cell.s = { font: { bold: true }, fill: { fgColor: { rgb: 'F97316' } } };
+            }
+        }
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Giá Heo Hơi');
+
+        // Sinh Base64 thay vì dùng FileSaver (Blob) để tránh lỗi đổi tên file trên môi trường file://
+        const base64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+        const href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + base64;
+        
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        a.style.cssText = 'position:fixed;top:-100px;left:-100px';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => document.body.removeChild(a), 500);
+    }
+
+    // Generic download helper — uses Data URI to preserve filename on file:// protocol
+    function triggerBlobDownload(content, filename, mimeType) {
+        // Data URI approach: works reliably on both file:// and http://
+        // (Blob URL loses filename when page is opened from file://)
+        let href;
+        if (typeof content === 'string') {
+            // Text content (CSV): encode directly
+            href = 'data:' + mimeType + ',' + encodeURIComponent(content);
+        } else {
+            // Binary content: fall back to blob URL
+            const blob = new Blob([content], { type: mimeType });
+            href = URL.createObjectURL(blob);
+            setTimeout(() => URL.revokeObjectURL(href), 10000);
+        }
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        a.style.cssText = 'position:fixed;top:-100px;left:-100px';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => document.body.removeChild(a), 500);
+    }
+
+    // ============================================================
+    // UI HELPERS
+    // ============================================================
+    function isValidUrl(s) {
+        try { new URL(s); return true; } catch { return false; }
+    }
+
+    function showStatus(msg, type) {
+        const el = document.getElementById('statusBox');
+        el.className = 'status-box ' + type;
+        el.textContent = msg;
+    }
+
+    function hideStatus() {
+        document.getElementById('statusBox').className = 'status-box';
+    }
+
+    function showResult() {
+        document.getElementById('resultSection').style.display = 'block';
+    }
+
+    function hideResult() {
+        document.getElementById('resultSection').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
